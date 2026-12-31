@@ -1,0 +1,8 @@
+PySide6
+yt-dlp[default]
+faster-whisper
+opencv-python-headless<5
+numpy
+nvidia-cublas-cu12
+nvidia-cudnn-cu12
+pyinstaller
