@@ -1,0 +1,19 @@
+name: Build installer
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - uses: denoland/setup-deno@v2
+      - run: pip install -r requirements.txt
+      - run: choco install ffmpeg innosetup -y
+      - run: pyinstaller --noconfirm --windowed --name ShortsMaker --collect-all faster_whisper --collect-all yt_dlp --collect-all yt_dlp_ejs --collect-all nvidia app.py
+      - run: |
+          Copy-Item C:\ProgramData\chocolatey\lib\ffmpeg\tools\ffmpeg\bin\ff*.exe dist\ShortsMaker\
+          Copy-Item (Get-Command deno).Source dist\ShortsMaker\
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+      - uses: actions/upload-artifact@v4
+        with: {name: AIShortsMakerSetup, path: output/*.exe}
